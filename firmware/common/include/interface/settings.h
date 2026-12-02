@@ -18,6 +18,8 @@
 #define SETTINGS_MAGIC      "NST1"
 #define SETTINGS_ZONE       8                                                   // char[32] : time zone name (T-26)
 #define SETTINGS_ZONE_LEN   32
+#define SETTINGS_LOCALE     40                                                  // char[3] : keyboard locale, 2 letters + 0 (T-134) ; 0 = none
+#define SETTINGS_LOCALE_LEN 3
 
 bool SETLoad(void);                                                             // Fills the record from flash ; false if none/invalid
 const uint8_t *SETRecord(void);

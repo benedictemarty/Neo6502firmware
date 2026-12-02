@@ -161,6 +161,7 @@ static void DSPResetP2(void) {  												// P2 : policy (no hardware init her
 	USBReport();                                                                // What the silent phase found
 	STOSynchronise();                                                           // Report what was mounted
 	TZLoadFromStorage();                                                        // Time zone from the settings sector (T-26)
+	LOCLoadFromStorage();                                                       // Keyboard locale from the settings sector (T-134)
 	BOOTSelect();                                                               // Boot menu from boot/
 }
 

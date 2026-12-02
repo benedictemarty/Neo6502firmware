@@ -9,6 +9,7 @@ NAME=${1:?usage: run_neo.sh [--ref] NOM}
 DIR=$(cd "$(dirname "$0")" && pwd); TDIR=$(cd "${TESTDIR:-$DIR}" && pwd)      # tests/toolbox ou tests/api (TESTDIR=)
 OUT=$HERE/build/tests/$(basename "$TDIR")/$NAME; rm -rf "$OUT"; mkdir -p "$OUT/storage"
 cp "$TDIR"/*.res "$TDIR"/*.bin "$OUT/storage/" 2>/dev/null
+[ -r "$TDIR/$NAME.settings" ] && cp "$TDIR/$NAME.settings" "$OUT/storage/settings.flash"     # T-134 : secteur de réglages de départ
 mkdir -p "$OUT/storage1" && printf "un" > "$OUT/storage1/vol1.txt"                 # volume 1 (3,24-3,26)
 sed 's/^NEO = 0/NEO = 1/' "$TDIR/$NAME.asm" > "$OUT/$NAME.asm"
 64tass --mw65c02 --nostart -q -o "$OUT/$NAME.neo6502" "$OUT/$NAME.asm" || exit 2

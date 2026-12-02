@@ -126,7 +126,8 @@ void CPUReadNeoFile(char *fileName) {
 //		  keys:C:TEXT     autotype TEXT from cycle C (\n = Enter, \e = Esc, one key per 6 frames)
 //		  mouse:C:X,Y,B   mouse at (X,Y) with buttons B at cycle C
 //		  hid:C:39,04,..  press and release these raw HID scancodes from cycle C (T-41 : lock keys and keypad,
-//		                  which have no ASCII ; same rhythm as keys:)
+//		                  which have no ASCII ; same rhythm as keys:). T-169 : MM/SC presses SC with the modifier byte MM
+//		                  (hex, as the HID report : 02 left shift, 40 right alt = AltGr), e.g. hid:C:02/2F,40/24
 //
 // *******************************************************************************************************************************
 
@@ -153,7 +154,7 @@ static int typePos = -1;
 static LONG32 typeNext = 0;
 static bool typeDown = false;
 static int typeCode = 0,typeMods = 0;
-static uint8_t scanList[64];  														// hid:C:LIST scancode state (T-41)
+static uint8_t scanList[64],scanMods[64];  														// hid:C:LIST scancode state (T-41)
 static int scanCount = 0,scanPos = -1;
 static LONG32 scanNext = 0;
 static bool scanDown = false;
@@ -212,7 +213,11 @@ static void CPURunHook(TestHook *h) {
 	if (h->kind == 'h') {  															// T-41 : raw scancodes
 		scanCount = 0;
 		for (const char *p = h->arg;*p != '\0' && scanCount < 64;) {
-			scanList[scanCount++] = (uint8_t)strtol(p,(char **)&p,16);
+			uint8_t mods = 0;
+			long v = strtol(p,(char **)&p,16);
+			if (*p == '/') { mods = (uint8_t)v;p++;v = strtol(p,(char **)&p,16); }  	// T-169 : MM/SC
+			scanMods[scanCount] = mods;
+			scanList[scanCount++] = (uint8_t)v;
 			while (*p == ',' || *p == ' ') p++;
 		}
 		scanPos = 0;scanNext = totalCycles;scanDown = false;
@@ -244,7 +249,7 @@ static void CPURunTestHooks(void) {
 		typeNext = totalCycles + 3 * CYCLES_PER_FRAME;
 	}
 	if (scanPos >= 0 && scanPos < scanCount && totalCycles >= scanNext) {  			// T-41 : hid: press/release
-		KBDEvent(scanDown ? 0 : 1,scanList[scanPos],0);
+		KBDEvent(scanDown ? 0 : 1,scanList[scanPos],scanDown ? 0 : scanMods[scanPos]);
 		if (scanDown) scanPos++;
 		scanDown = !scanDown;
 		scanNext = totalCycles + 3 * CYCLES_PER_FRAME;
