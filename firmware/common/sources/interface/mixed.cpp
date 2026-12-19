@@ -76,7 +76,7 @@ uint8_t MixSetCells(int x1,int y1,int x2,int y2,int text) {
 
 //		Emulators : the text pixel of logical pixel (x, y) (4 text columns of the cell are 2 logical pixels ; ink wins if either is lit)
 int MixTextPixel(int x,int y,uint8_t *rgb222) {
-	if (!GFXIsMixedMode() || x < 0 || y < 0 || x >= 320 || y >= 240) return 0;
+	if (!GFXIsMixedMode() || x < 0 || y < 0 || x >= 320 || y >= MIX_ROWS * 8) return 0;   // The grid is 200 lines high (T-170)
 	int cx = x >> 2,cy = y >> 3;
 	if (!_MixBit(mixMask[cy],cx)) return 0;
 	uint32_t cell = cx + cy * MIX_COLS;

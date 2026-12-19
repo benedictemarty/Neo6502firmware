@@ -186,6 +186,13 @@ test-grappes:
 	@$(MKFSFAT) -F 16 -s 8 -C build/grappes/f16.img 20480 > /dev/null && $(MKFSFAT) -F 32 -s 1 -C build/grappes/f32.img 40960 > /dev/null
 	build/grappes/test_grappes build/grappes/f16.img && build/grappes/test_grappes build/grappes/f32.img
 
+# Bornes de MixTextPixel (mode 4, T-170) sur PC, sous ASan.
+test-mixed-bornes:
+	@mkdir -p build/mixed_bornes
+	g++ -std=c++17 -g -Wall -fsanitize=address,undefined -fno-sanitize-recover -Itests/mixed_bornes -Ifirmware/common/include \
+		firmware/common/sources/interface/mixed.cpp tests/mixed_bornes/test_mixed_bornes.cpp -o build/mixed_bornes/test
+	build/mixed_bornes/test
+
 test-grappes-ancien:
 	@mkdir -p build/grappes
 	git show a7a017c6:$(FATFS)/ff.c > build/grappes/ff_ancien.c
