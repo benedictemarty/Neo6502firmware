@@ -235,8 +235,17 @@ uint8_t HWBankWrite(uint8_t bank,const uint8_t *data) {
 	return 0;
 }
 
+//		T-171 : called once a frame (60 Hz), but TICKProcess runs at 50 Hz, as the 20 ms timer of the board :
+//		5 frames out of 6. One tick a frame played the notes 1.2 times too fast.
+#define SOUND_TICK_RATE	(50)
+
 void HWSync(void) {
-	TICKProcess();
+	static int tickPhase = 0;
+	tickPhase += SOUND_TICK_RATE;
+	if (tickPhase >= FRAME_RATE) {
+		tickPhase -= FRAME_RATE;
+		TICKProcess();
+	}
 	frameCount++;
 	CONBlinkSync();  															// The emulator does not call DSPSync : blink here.
 }
